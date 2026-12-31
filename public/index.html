@@ -104,15 +104,37 @@ button.on{background:var(--accent);color:#40101f;font-weight:700}
 .fxh{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);animation:fxExpand ease-out both;color:var(--accent);text-shadow:0 0 26px var(--glow)}
 @keyframes fxExpand{from{opacity:.95;transform:translate(-50%,-50%) scale(.1)}to{opacity:0;transform:translate(-50%,-50%) scale(9)}}
 .storyEntry{max-width:760px;margin:10px auto;padding:44px 20px;border-radius:24px;background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff44;box-shadow:0 24px 60px #0009}
+.anchorNav{position:sticky;top:10px;z-index:10;display:flex;gap:6px;justify-content:flex-start;overflow-x:auto;padding:8px;margin:18px auto 6px;max-width:860px;background:#160816b8;border:1px solid #ffffff33;border-radius:999px;backdrop-filter:blur(12px);scrollbar-width:none}
+.anchorNav::-webkit-scrollbar{display:none}
+.anchorNav a{flex:0 0 auto;color:#fff;text-decoration:none;padding:8px 14px;border-radius:999px;font-size:14px;background:#ffffff18}
+.anchorNav a:active,.anchorNav a:hover{background:var(--accent);color:#40101f;font-weight:700}
+.exhibit{scroll-margin-top:84px;margin:64px auto 10px;max-width:1000px}
+.exhibit>h2{font-size:clamp(26px,6vw,40px);letter-spacing:.14em;margin:0 0 6px;text-shadow:0 0 24px var(--glow)}
+.exhibit>.desc{opacity:.78;margin:0 auto 18px;line-height:1.8}
+.divider{font-size:20px;letter-spacing:12px;opacity:.8;margin:44px auto 0;color:var(--accent)}
+.embedStory{position:relative;height:min(78vh,680px);min-height:480px;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px #000a;border:1px solid #ffffff44;cursor:pointer;user-select:none;-webkit-user-select:none;background:#0d0510;text-align:left}
+.embedStory .scene{position:absolute;inset:0}
+.embedStory .dialog{left:10px;right:10px;bottom:12px}
+.embedBar{position:absolute;top:0;left:0;right:0;z-index:8;padding:10px 12px;background:linear-gradient(#000a,transparent);text-align:center}
+.embedBtns{position:absolute;top:48px;right:10px;z-index:9;display:flex;flex-direction:column;gap:7px}
+.embedBtns button{background:#00000066;color:#fff;border:1px solid #ffffff66;border-radius:999px;padding:7px 12px;font-size:13px;cursor:pointer;backdrop-filter:blur(8px)}
+.embedTag{position:absolute;top:52px;left:14px;z-index:9;font-size:13px;text-shadow:0 2px 8px #000}
+.polaroids{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;padding:10px 2px}
+.polaroid{background:#fff;color:#5b3145;width:min(210px,42vw);padding:10px 10px 34px;border-radius:6px;box-shadow:0 18px 38px #0009;position:relative;transition:transform .35s}
+.polaroid:nth-child(odd){transform:rotate(-3deg)}.polaroid:nth-child(even){transform:rotate(2.6deg)}
+.polaroid:hover{transform:rotate(0) scale(1.05);z-index:2}
+.polaroid img{width:100%;height:190px;object-fit:cover;display:block}
+.polaroid figcaption{position:absolute;left:8px;right:8px;bottom:7px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.polaroid:before{content:'📌';position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:20px;z-index:2}
 .storyEntry button{background:var(--accent);color:#40101f;border:none;border-radius:999px;padding:14px 34px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 12px 30px #0008}
 </style></head><body data-theme="rose">
 <canvas id="stars"></canvas>
 <main>
 <div class="ring">💍</div><h1 id="title"></h1><div class="sub" id="subtitle"></div>
 <div class="days" id="days"></div><p class="msg" id="message"></p>
-<div class="toolbar" id="modes">
-<button data-mode="story">💗 剧情模式</button><button data-mode="carousel">3D 旋转相册</button><button data-mode="waterfall">瀑布流</button><button data-mode="slideshow">幻灯片</button>
-</div>
+<nav class="anchorNav" aria-label="展区导航">
+<a href="#sec-carousel">🎠 3D旋转</a><a href="#sec-story">💗 恋爱剧情</a><a href="#sec-waterfall">🌊 瀑布流</a><a href="#sec-slideshow">🎞️ 幻灯片</a><a href="#sec-polaroid">📸 拍立得墙</a>
+</nav>
 <section id="view"></section>
 <p class="hint" id="hint"></p>
 </main>
@@ -144,7 +166,7 @@ button.on{background:var(--accent);color:#40101f;font-weight:700}
 <label>祝福语</label><textarea id="f-message" rows="2"></textarea>
 <label>结婚日期（自动算相伴天数）</label><input id="f-date" type="date">
 <label>主题色</label><select id="f-theme"><option value="rose">玫瑰粉</option><option value="lavender">薰衣草紫</option><option value="champagne">香槟金</option><option value="ocean">星海蓝</option></select>
-<label>默认展示模式</label><select id="f-mode"><option value="story">💗 剧情模式（点击推进）</option><option value="carousel">3D 旋转相册</option><option value="waterfall">瀑布流</option><option value="slideshow">幻灯片</option></select>
+<p class="hint">首页为多展区长页面：3D旋转、恋爱剧情、瀑布流、幻灯片、拍立得墙同时呈现，向下滚动依次体验。</p>
 <button id="save">保存设置</button><button id="close">关闭</button>
 <div class="drop" id="drop">📷 点这里或拖拽上传照片（不限数量，可多选）<input type="file" id="files" accept="image/*" multiple hidden></div>
 <div class="thumbs" id="thumbs"></div>
@@ -156,30 +178,42 @@ let cfg=null,angle=0,slideIdx=0,slideTimer=null;
 const $=s=>document.querySelector(s);
 async function load(){window.__firstLoad=true;cfg=await(await fetch('/api/config')).json();render();window.__firstLoad=false}
 function photos(){return cfg.photos.length?cfg.photos:[{url:'',caption:'上传你们的照片，开启纪念相册'}]}
+function exhibit(id,title,desc,inner){return `<section class="exhibit" id="${id}"><div class="divider">💗 ✨ 💗</div><h2>${title}</h2><p class="desc">${desc}</p>${inner}</section>`}
 function render(){
  document.body.dataset.theme=cfg.theme;document.title=cfg.title;
  $('#title').textContent=cfg.title;$('#subtitle').textContent=cfg.subtitle;$('#message').textContent=cfg.message;
- $('#days').textContent=cfg.date?('💕 相伴第 '+Math.max(1,Math.floor((Date.now()-new Date(cfg.date))/864e5)+1)+' 天'):'';
- document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===cfg.mode));
+ $('#days').textContent=cfg.date?('💕 相伴第 '+Math.max(1,Math.floor((Date.now()-new Date(cfg.date))/864e5)+1)+' 天 · 共 '+cfg.photos.length+' 张照片'):('共 '+cfg.photos.length+' 张照片');
  clearInterval(slideTimer);const v=$('#view'),ps=photos();
- if(!cfg.photos.length){v.innerHTML='<div class="emptyUp"><div style="font-size:56px">💍</div><h2>相册还是空的</h2><p class="msg">上传你们的照片，开启 3D 相册和恋爱剧情。</p><button onclick="openUpload()">📷 上传照片</button></div>';$('#hint').textContent='不限数量 · 可多选';fillPanel();return}
- if(cfg.mode==='story'){v.innerHTML=`<div class="storyEntry"><div style="font-size:52px">💗</div><h2 style="letter-spacing:.12em">我们的故事</h2><p class="msg">像 galgame 一样，点击任意处进入下一幕，<br>每一张照片都是一段剧情。</p><button onclick="openStory(0)">▶ 开始剧情</button></div>`;$('#hint').textContent='点击推进 · 共 '+(cfg.photos.length+3)+' 幕';if(window.__firstLoad&&cfg.mode==='story')setTimeout(()=>openStory(0),350)}
- else if(cfg.mode==='waterfall'){v.innerHTML='<div class="water">'+ps.map(p=>`<figure>${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')+'</div>';$('#hint').textContent='共 '+cfg.photos.length+' 张照片'}
- else if(cfg.mode==='slideshow'){const p=ps[slideIdx%ps.length];v.innerHTML=`<figure class="slide">${p.url?`<img src="${p.url}">`:'<div class="placeholder" style="height:50vh">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure><div class="nav"><button onclick="step(-1)">‹ 上一张</button><button onclick="step(1)">下一张 ›</button></div>`;$('#hint').textContent=(slideIdx%ps.length+1)+' / '+ps.length;slideTimer=setInterval(()=>step(1),4500)}
- else{const n=ps.length,r=Math.max(240,n*52);v.innerHTML='<div class="stage" id="stage"><div class="carousel" id="car">'+ps.map((p,i)=>`<figure class="card" style="transform:rotateY(${i*360/n}deg) translateZ(${r}px)">${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')+'</div></div>';$('#hint').textContent='拖动旋转 · 共 '+cfg.photos.length+' 张照片';bindDrag()}
+ if(!cfg.photos.length){v.innerHTML='<div class="emptyUp"><div style="font-size:56px">💍</div><h2>相册还是空的</h2><p class="msg">上传你们的照片，开启 3D 相册、恋爱剧情、瀑布流、幻灯片和拍立得墙。</p><button onclick="openUpload()">📷 上传照片</button></div>';$('#hint').textContent='不限数量 · 可多选';fillPanel();return}
+ const n=ps.length,r=Math.max(240,n*52);
+ const carousel=`<div class="stage" id="stage"><div class="carousel" id="car">${ps.map((p,i)=>`<figure class="card" style="transform:rotateY(${i*360/n}deg) translateZ(${r}px)">${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div></div><p class="hint">自动旋转 · 手指拖动旋转 · 共 ${n} 张</p>`;
+ const story=`<div class="embedStory" id="embedStory"><div id="eSceneBox"></div><div class="embedBar"><div id="eHearts"></div><div id="progTrack"><div id="eProgFill"></div></div></div><div class="embedTag" id="eTag"></div><div class="embedBtns"><button id="ePrev">‹ 上一幕</button><button id="eFull">⛶ 全屏剧情</button></div></div><p class="hint">像 galgame 一样点击画面进入下一幕 · 共 ${n+3} 幕</p>`;
+ const water=`<div class="water">${ps.map(p=>`<figure>${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div>`;
+ const slide=`<div id="slideBox"></div>`;
+ const polar=`<div class="polaroids">${ps.map(p=>`<figure class="polaroid" style="margin:0">${p.url?`<img src="${p.url}">`:'<div class="placeholder" style="height:190px">💞</div>'}<figcaption>${esc(p.caption)||'💕 我们的回忆'}</figcaption></figure>`).join('')}</div>`;
+ v.innerHTML=
+  exhibit('sec-carousel','🎠 3D 旋转相册','星光之下，回忆绕着我们缓缓旋转。',carousel)+
+  exhibit('sec-story','💗 恋爱剧情','每一张照片都是一幕，点击推进我们的故事。',story)+
+  exhibit('sec-waterfall','🌊 瀑布流照片墙','所有甜蜜，一眼望尽。',water)+
+  exhibit('sec-slideshow','🎞️ 浪漫幻灯片','慢慢放，慢慢看，慢慢爱。',slide)+
+  exhibit('sec-polaroid','📸 拍立得墙','钉在墙上的，是心动的证据。',polar);
+ $('#hint').textContent='向下滚动，依次体验五种展示效果 💕';
+ bindDrag();renderSlide();initEmbed();
+ slideTimer=setInterval(()=>{slideIdx=(slideIdx+1)%photos().length;renderSlide()},4500);
  fillPanel();
 }
+function renderSlide(){const box=$('#slideBox');if(!box||!cfg.photos.length)return;const ps=photos(),p=ps[slideIdx%ps.length];
+ box.innerHTML=`<figure class="slide" style="margin:0 auto">${p.url?`<img src="${p.url}">`:'<div class="placeholder" style="height:50vh">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure><div class="nav"><button onclick="step(-1)">‹ 上一张</button><span class="hint">${slideIdx%ps.length+1} / ${ps.length}</span><button onclick="step(1)">下一张 ›</button></div>`}
 function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function step(d){slideIdx=(slideIdx+d+photos().length)%photos().length;render()}
-let auto=setInterval(()=>{if(cfg&&cfg.mode==='carousel'){angle-=.25;const c=$('#car');if(c)c.style.transform=`rotateY(${angle}deg)`}},40);
+function step(d){slideIdx=(slideIdx+d+photos().length)%photos().length;renderSlide()}
+let auto=setInterval(()=>{if(cfg&&cfg.photos.length){angle-=.25;const c=$('#car');if(c)c.style.transform=`rotateY(${angle}deg)`}},40);
 function bindDrag(){const st=$('#stage');let x=null;st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(x===null)return;angle+=(e.clientX-x)*.45;x=e.clientX;$('#car').style.transform=`rotateY(${angle}deg)`};st.onpointerup=()=>x=null}
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=async()=>{cfg.mode=b.dataset.mode;render();await put();if(cfg.mode==='story')openStory(0)});
 async function put(){cfg=await(await fetch('/api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})).json()}
-function fillPanel(){for(const k of['title','subtitle','message','date','theme','mode'])$('#f-'+k).value=cfg[k]||'';
+function fillPanel(){for(const k of['title','subtitle','message','date','theme'])$('#f-'+k).value=cfg[k]||'';
  $('#thumbs').innerHTML=cfg.photos.map((p,i)=>`<div class="thumb"><img src="${p.url}"><input value="${esc(p.caption)}" placeholder="说明" onchange="cap('${p.id}',this.value)"><button onclick="move(${i},-1)">←</button><button onclick="move(${i},1)">→</button><button onclick="del('${p.id}')">删</button></div>`).join('')}
 $('#fab').onclick=()=>{$('#panel').hidden=!$('#panel').hidden};
 $('#close').onclick=()=>$('#panel').hidden=true;
-$('#save').onclick=async()=>{for(const k of['title','subtitle','message','date','theme','mode'])cfg[k]=$('#f-'+k).value;await put();render();alert('已保存 💕')};
+$('#save').onclick=async()=>{for(const k of['title','subtitle','message','date','theme'])cfg[k]=$('#f-'+k).value;await put();render();alert('已保存 💕')};
 async function cap(id,v){cfg=await(await fetch('/api/photos/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({caption:v})})).json();render()}
 async function del(id){if(!confirm('删除这张照片？'))return;cfg=await(await fetch('/api/photos/'+id,{method:'DELETE'})).json();render()}
 async function move(i,d){const j=i+d;if(j<0||j>=cfg.photos.length)return;[cfg.photos[i],cfg.photos[j]]=[cfg.photos[j],cfg.photos[i]];cfg=await(await fetch('/api/photos/reorder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:cfg.photos.map(p=>p.id)})})).json();render()}
@@ -215,6 +249,31 @@ $('#upGo').onclick=()=>{if(!upQueue.length)return;const fd=new FormData();
   $('#upMsg').textContent='上传失败，请重试';$('#upGo').disabled=false};
  xhr.onerror=()=>{$('#upMsg').textContent='网络错误，请重试';$('#upGo').disabled=false};
  xhr.send(fd)};
+
+/* ===== embedded galgame exhibit ===== */
+let eScenes=[],eIdx=0,eTyping=false,eFull='',eTypeTimer=null;
+function initEmbed(){const box=$('#embedStory');if(!box)return;buildScenes();eScenes=scenes;eIdx=Math.min(eIdx,eScenes.length-1);showEmbed(eIdx);
+ box.onclick=e=>{if(e.target.closest('.embedBtns'))return;nextEmbed()};
+ $('#ePrev').onclick=e=>{e.stopPropagation();if(eIdx>0)showEmbed(eIdx-1)};
+ $('#eFull').onclick=e=>{e.stopPropagation();openStory(eIdx)}}
+function showEmbed(i){eIdx=Math.max(0,Math.min(i,eScenes.length-1));const sc=eScenes[eIdx],box=$('#eSceneBox');if(!box)return;
+ const tr=TRANS[eIdx%TRANS.length];let html='';
+ if(sc.type==='prologue')html=`<div class="scene center"><div class="ring">💍</div><h2>${esc(cfg.title)}</h2><div class="sub">${esc(cfg.subtitle)}</div>${daysText()?`<div class="days">💕 ${daysText()}</div>`:''}<div class="tapstart">— 点击画面，开始我们的故事 —</div></div>`;
+ else if(sc.type==='photo')html=`<div class="scene">${sc.p.url?`<div class="bgblur" style="background-image:url('${sc.p.url}')"></div><img class="bgimg" src="${sc.p.url}">`:'<div class="placeholder" style="height:100%">💞</div>'}<div class="veil"></div><div class="dialog"><div class="name">💗 我们</div><div class="text" id="eText"></div><div class="next">▼ 点击继续</div></div></div>`;
+ else if(sc.type==='interlude')html=`<div class="scene center"><div style="font-size:56px">🌸</div><h2>${daysText()||'我们的纪念日'}</h2><p class="big">${esc(cfg.message)}</p><div class="tapstart">— 点击进入终章 —</div></div>`;
+ else html=`<div class="scene center"><div style="font-size:60px">🌟</div><h2>终章</h2><p class="big">${esc(cfg.message)}</p><div class="tapstart">— 点击重新开始 · 向下滚动还有更多展区 —</div></div>`;
+ box.innerHTML=html;const el=box.firstElementChild;
+ el.classList.add(tr==='fadezoom'?'tr-fadezoom':tr==='flip'?'tr-flip':tr==='heartmask'?'tr-heartmask':'tr-rise');
+ $('#eTag').textContent=sc.tag+' · '+(eIdx+1)+' / '+eScenes.length;
+ const filled=Math.round((eIdx+1)/eScenes.length*10);
+ $('#eHearts').textContent='💗'.repeat(filled)+'🤍'.repeat(10-filled);
+ $('#eProgFill').style.width=((eIdx+1)/eScenes.length*100)+'%';
+ if(sc.type==='photo'){eFull=sc.text;eTyping=true;const t=$('#eText');let k=0;t.textContent='';clearInterval(eTypeTimer);
+  eTypeTimer=setInterval(()=>{k++;t.textContent=eFull.slice(0,k);if(k>=eFull.length){clearInterval(eTypeTimer);eTyping=false}},55)}
+ else{eTyping=false;clearInterval(eTypeTimer)}}
+function nextEmbed(){if(eTyping){clearInterval(eTypeTimer);eTyping=false;const t=$('#eText');if(t)t.textContent=eFull;return}
+ showEmbed(eIdx>=eScenes.length-1?0:eIdx+1)}
+
 /* ===== galgame story engine ===== */
 const LOVE=['这一刻，时间好像慢了下来。','和你在一起的每一天，都值得被收藏。','镜头定格的，是我最想留住的笑容。','往后余生，风雪是你，平淡是你。','故事还很长，我们慢慢写。','心动不是一瞬间，是每一次回头你都在。','愿岁月温柔以待，愿我们年年如今日。','这一页翻过去，下一页还是你。'];
 let scenes=[],sIdx=0,sAuto=false,sTimer=null,typeTimer=null,typing=false,fullText='';

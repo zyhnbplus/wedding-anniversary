@@ -42,17 +42,69 @@ button.on{background:var(--accent);color:#40101f;font-weight:700}
 .thumb input{padding:5px;font-size:12px}.thumb button{padding:3px 8px;margin:2px 1px;font-size:12px}
 .fab{position:fixed;z-index:6;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:none;background:var(--accent);font-size:24px;box-shadow:0 10px 30px #0009;cursor:pointer}
 .hint{opacity:.65;font-size:13px}
+/* ===== galgame story mode ===== */
+#story{position:fixed;inset:0;z-index:20;background:#0d0510;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+#story[hidden]{display:none}
+.scene{position:absolute;inset:0}
+.scene .bgblur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(28px) brightness(.55);transform:scale(1.15)}
+.scene .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:ken 9s ease-in-out infinite alternate}
+.scene .veil{position:absolute;inset:0;background:linear-gradient(180deg,#0006,transparent 30%,transparent 55%,#000a)}
+.scene.center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:radial-gradient(900px 600px at 50% 20%,var(--glow),transparent),linear-gradient(160deg,var(--bg1),var(--bg2) 65%,#12060f)}
+.scene.center h2{font-size:clamp(34px,9vw,68px);margin:.25em 0;letter-spacing:.1em;text-shadow:0 0 34px var(--glow)}
+.scene.center .big{font-size:clamp(20px,5.5vw,32px);line-height:1.9;max-width:720px}
+.tapstart{margin-top:34px;font-size:17px;color:var(--accent);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.dialog{position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));max-width:880px;margin:auto;background:linear-gradient(160deg,#2a0f24d9,#12060fd9);border:1.5px solid #ffffff55;border-radius:18px;padding:26px 20px 16px;backdrop-filter:blur(12px);box-shadow:0 18px 50px #000b;min-height:118px;text-align:left}
+.dialog .name{position:absolute;top:-15px;left:16px;background:var(--accent);color:#40101f;font-weight:700;border-radius:999px;padding:4px 16px;font-size:14px;box-shadow:0 6px 18px #0008}
+.dialog .text{font-size:clamp(17px,4.6vw,22px);line-height:1.85;min-height:2.6em;white-space:pre-wrap}
+.dialog .next{position:absolute;right:16px;bottom:8px;color:var(--accent);animation:bob 1s ease-in-out infinite;font-size:15px}
+@keyframes bob{50%{transform:translateY(5px)}}
+#storyBar{position:absolute;top:0;left:0;right:0;z-index:30;padding:calc(10px + env(safe-area-inset-top)) 12px 8px;background:linear-gradient(#000a,transparent)}
+#heartsProg{font-size:15px;letter-spacing:2px;text-align:center;text-shadow:0 2px 8px #000}
+#progTrack{height:6px;border-radius:99px;background:#ffffff33;max-width:640px;margin:6px auto 0;overflow:hidden}
+#progFill{height:100%;width:0;background:linear-gradient(90deg,var(--glow),var(--accent));border-radius:99px;transition:width .6s ease}
+#storyBtns{position:absolute;top:calc(52px + env(safe-area-inset-top));right:10px;z-index:31;display:flex;flex-direction:column;gap:8px}
+#storyBtns button{background:#00000066;color:#fff;border:1px solid #ffffff66;border-radius:999px;padding:8px 14px;backdrop-filter:blur(8px);cursor:pointer;font-size:13px}
+#storyBtns button.on{background:var(--accent);color:#40101f;font-weight:700}
+#sceneTag{position:absolute;top:calc(54px + env(safe-area-inset-top));left:14px;z-index:31;font-size:13px;opacity:.9;text-shadow:0 2px 8px #000}
+.finaleBtns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:8px;position:relative;z-index:5}
+.finaleBtns button{background:#ffffff26;color:#fff;border:1px solid #ffffff77;border-radius:999px;padding:11px 20px;font-size:15px;cursor:pointer;backdrop-filter:blur(8px)}
+#story .stage{height:min(52vh,440px);width:100%}
+/* transitions */
+.tr-fadezoom{animation:trFZ .95s ease both}@keyframes trFZ{from{opacity:0;transform:scale(1.14)}to{opacity:1;transform:scale(1)}}
+.tr-flip{animation:trFlip .95s ease both;transform-origin:left center}@keyframes trFlip{from{opacity:.2;transform:perspective(1400px) rotateY(-72deg)}to{opacity:1;transform:perspective(1400px) rotateY(0)}}
+.tr-heartmask{animation:trHM 1.05s ease both}@keyframes trHM{from{clip-path:circle(0% at 50% 46%)}to{clip-path:circle(115% at 50% 46%)}}
+.tr-rise{animation:trRise .95s cubic-bezier(.2,.8,.25,1) both}@keyframes trRise{from{opacity:0;transform:translateY(9vh) scale(.97)}to{opacity:1;transform:none}}
+#fx{position:absolute;inset:0;z-index:25;pointer-events:none;overflow:hidden}
+.fxp{position:absolute;top:-6vh;animation:fxFall linear both;text-shadow:0 0 14px var(--glow)}
+@keyframes fxFall{to{transform:translateY(118vh) rotate(340deg)}}
+.fxs{position:absolute;animation:fxTwinkle ease-in-out both;text-shadow:0 0 16px #fff}
+@keyframes fxTwinkle{0%{opacity:0;transform:scale(.2) rotate(0)}45%{opacity:1;transform:scale(1.5) rotate(90deg)}100%{opacity:0;transform:scale(.3) rotate(180deg)}}
+.fxh{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);animation:fxExpand ease-out both;color:var(--accent);text-shadow:0 0 26px var(--glow)}
+@keyframes fxExpand{from{opacity:.95;transform:translate(-50%,-50%) scale(.1)}to{opacity:0;transform:translate(-50%,-50%) scale(9)}}
+.storyEntry{max-width:760px;margin:10px auto;padding:44px 20px;border-radius:24px;background:linear-gradient(160deg,#ffffff1c,#ffffff08);border:1px solid #ffffff44;box-shadow:0 24px 60px #0009}
+.storyEntry button{background:var(--accent);color:#40101f;border:none;border-radius:999px;padding:14px 34px;font-size:17px;font-weight:700;cursor:pointer;box-shadow:0 12px 30px #0008}
 </style></head><body data-theme="rose">
 <canvas id="stars"></canvas>
 <main>
 <div class="ring">💍</div><h1 id="title"></h1><div class="sub" id="subtitle"></div>
 <div class="days" id="days"></div><p class="msg" id="message"></p>
 <div class="toolbar" id="modes">
-<button data-mode="carousel">3D 旋转相册</button><button data-mode="waterfall">瀑布流</button><button data-mode="slideshow">幻灯片</button>
+<button data-mode="story">💗 剧情模式</button><button data-mode="carousel">3D 旋转相册</button><button data-mode="waterfall">瀑布流</button><button data-mode="slideshow">幻灯片</button>
 </div>
 <section id="view"></section>
 <p class="hint" id="hint"></p>
 </main>
+<div id="story" hidden>
+<div id="sceneBox"></div><div id="fx"></div>
+<div id="storyBar"><div id="heartsProg"></div><div id="progTrack"><div id="progFill"></div></div></div>
+<div id="sceneTag"></div>
+<div id="storyBtns">
+<button id="sPrev">‹ 上一幕</button>
+<button id="sAuto">▶ 自动播放</button>
+<button id="sExit">✕ 退出</button>
+</div>
+</div>
 <button class="fab" id="fab" title="编辑 / 上传照片">✎</button>
 <section class="panel" id="panel" hidden>
 <h3 style="margin:4px 0">自定义我们的纪念网站</h3>
@@ -61,7 +113,7 @@ button.on{background:var(--accent);color:#40101f;font-weight:700}
 <label>祝福语</label><textarea id="f-message" rows="2"></textarea>
 <label>结婚日期（自动算相伴天数）</label><input id="f-date" type="date">
 <label>主题色</label><select id="f-theme"><option value="rose">玫瑰粉</option><option value="lavender">薰衣草紫</option><option value="champagne">香槟金</option><option value="ocean">星海蓝</option></select>
-<label>默认展示模式</label><select id="f-mode"><option value="carousel">3D 旋转相册</option><option value="waterfall">瀑布流</option><option value="slideshow">幻灯片</option></select>
+<label>默认展示模式</label><select id="f-mode"><option value="story">💗 剧情模式（点击推进）</option><option value="carousel">3D 旋转相册</option><option value="waterfall">瀑布流</option><option value="slideshow">幻灯片</option></select>
 <button id="save">保存设置</button><button id="close">关闭</button>
 <div class="drop" id="drop">📷 点这里或拖拽上传照片（不限数量，可多选）<input type="file" id="files" accept="image/*" multiple hidden></div>
 <div class="thumbs" id="thumbs"></div>
@@ -71,7 +123,7 @@ button.on{background:var(--accent);color:#40101f;font-weight:700}
 <script>
 let cfg=null,angle=0,slideIdx=0,slideTimer=null;
 const $=s=>document.querySelector(s);
-async function load(){cfg=await(await fetch('/api/config')).json();render()}
+async function load(){window.__firstLoad=true;cfg=await(await fetch('/api/config')).json();render();window.__firstLoad=false}
 function photos(){return cfg.photos.length?cfg.photos:[{url:'',caption:'上传你们的照片，开启纪念相册'}]}
 function render(){
  document.body.dataset.theme=cfg.theme;document.title=cfg.title;
@@ -79,7 +131,8 @@ function render(){
  $('#days').textContent=cfg.date?('💕 相伴第 '+Math.max(1,Math.floor((Date.now()-new Date(cfg.date))/864e5)+1)+' 天'):'';
  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===cfg.mode));
  clearInterval(slideTimer);const v=$('#view'),ps=photos();
- if(cfg.mode==='waterfall'){v.innerHTML='<div class="water">'+ps.map(p=>`<figure>${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')+'</div>';$('#hint').textContent='共 '+cfg.photos.length+' 张照片'}
+ if(cfg.mode==='story'){v.innerHTML=`<div class="storyEntry"><div style="font-size:52px">💗</div><h2 style="letter-spacing:.12em">我们的故事</h2><p class="msg">像 galgame 一样，点击任意处进入下一幕，<br>每一张照片都是一段剧情。</p><button onclick="openStory(0)">▶ 开始剧情</button></div>`;$('#hint').textContent='点击推进 · 共 '+(cfg.photos.length+3)+' 幕';if(window.__firstLoad&&cfg.mode==='story')setTimeout(()=>openStory(0),350)}
+ else if(cfg.mode==='waterfall'){v.innerHTML='<div class="water">'+ps.map(p=>`<figure>${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')+'</div>';$('#hint').textContent='共 '+cfg.photos.length+' 张照片'}
  else if(cfg.mode==='slideshow'){const p=ps[slideIdx%ps.length];v.innerHTML=`<figure class="slide">${p.url?`<img src="${p.url}">`:'<div class="placeholder" style="height:50vh">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure><div class="nav"><button onclick="step(-1)">‹ 上一张</button><button onclick="step(1)">下一张 ›</button></div>`;$('#hint').textContent=(slideIdx%ps.length+1)+' / '+ps.length;slideTimer=setInterval(()=>step(1),4500)}
  else{const n=ps.length,r=Math.max(240,n*52);v.innerHTML='<div class="stage" id="stage"><div class="carousel" id="car">'+ps.map((p,i)=>`<figure class="card" style="transform:rotateY(${i*360/n}deg) translateZ(${r}px)">${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')+'</div></div>';$('#hint').textContent='拖动旋转 · 共 '+cfg.photos.length+' 张照片';bindDrag()}
  fillPanel();
@@ -88,7 +141,7 @@ function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>'
 function step(d){slideIdx=(slideIdx+d+photos().length)%photos().length;render()}
 let auto=setInterval(()=>{if(cfg&&cfg.mode==='carousel'){angle-=.25;const c=$('#car');if(c)c.style.transform=`rotateY(${angle}deg)`}},40);
 function bindDrag(){const st=$('#stage');let x=null;st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(x===null)return;angle+=(e.clientX-x)*.45;x=e.clientX;$('#car').style.transform=`rotateY(${angle}deg)`};st.onpointerup=()=>x=null}
-document.querySelectorAll('#modes button').forEach(b=>b.onclick=async()=>{cfg.mode=b.dataset.mode;render();await put()});
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=async()=>{cfg.mode=b.dataset.mode;render();await put();if(cfg.mode==='story')openStory(0)});
 async function put(){cfg=await(await fetch('/api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})).json()}
 function fillPanel(){for(const k of['title','subtitle','message','date','theme','mode'])$('#f-'+k).value=cfg[k]||'';
  $('#thumbs').innerHTML=cfg.photos.map((p,i)=>`<div class="thumb"><img src="${p.url}"><input value="${esc(p.caption)}" placeholder="说明" onchange="cap('${p.id}',this.value)"><button onclick="move(${i},-1)">←</button><button onclick="move(${i},1)">→</button><button onclick="del('${p.id}')">删</button></div>`).join('')}
@@ -103,6 +156,73 @@ files.onchange=()=>upload(files.files);
 drop.ondragover=e=>{e.preventDefault()};drop.ondrop=e=>{e.preventDefault();upload(e.dataTransfer.files)};
 async function upload(list){if(!list.length)return;drop.textContent='上传中…';const fd=new FormData();[...list].forEach(f=>fd.append('photos',f));
  const r=await(await fetch('/api/photos',{method:'POST',body:fd})).json();cfg=r.config;drop.textContent='📷 点这里或拖拽上传照片（不限数量，可多选）';render()}
+/* ===== galgame story engine ===== */
+const LOVE=['这一刻，时间好像慢了下来。','和你在一起的每一天，都值得被收藏。','镜头定格的，是我最想留住的笑容。','往后余生，风雪是你，平淡是你。','故事还很长，我们慢慢写。','心动不是一瞬间，是每一次回头你都在。','愿岁月温柔以待，愿我们年年如今日。','这一页翻过去，下一页还是你。'];
+let scenes=[],sIdx=0,sAuto=false,sTimer=null,typeTimer=null,typing=false,fullText='';
+function daysText(){return cfg.date?('相伴第 '+Math.max(1,Math.floor((Date.now()-new Date(cfg.date))/864e5)+1)+' 天'):''}
+function buildScenes(){const ps=photos();scenes=[{type:'prologue',tag:'序章'}];
+ ps.forEach((p,i)=>scenes.push({type:'photo',tag:'第 '+(i+1)+' 幕',p,text:p.caption||LOVE[i%LOVE.length]}));
+ scenes.push({type:'interlude',tag:'间章'});
+ scenes.push({type:'finale',tag:'终章'});return scenes}
+const TRANS=['petals','stars','hearts','heartmask','fadezoom','flip'];
+function openStory(i){buildScenes();$('#story').hidden=false;document.body.style.overflow='hidden';showScene(i||0)}
+function closeStory(){$('#story').hidden=true;document.body.style.overflow='';clearInterval(sTimer);clearInterval(typeTimer);sAuto=false;$('#sAuto').classList.remove('on');$('#sAuto').textContent='▶ 自动播放'}
+function showScene(i){sIdx=Math.max(0,Math.min(i,scenes.length-1));const sc=scenes[sIdx],box=$('#sceneBox');
+ const tr=TRANS[sIdx%TRANS.length];let html='';
+ if(sc.type==='prologue')html=`<div class="scene center"><div class="ring">💍</div><h2>${esc(cfg.title)}</h2><div class="sub">${esc(cfg.subtitle)}</div>${daysText()?`<div class="days">💕 ${daysText()}</div>`:''}<div class="tapstart">— 点击任意处，开始我们的故事 —</div></div>`;
+ else if(sc.type==='photo')html=`<div class="scene">${sc.p.url?`<div class="bgblur" style="background-image:url('${sc.p.url}')"></div><img class="bgimg" src="${sc.p.url}">`:'<div class="placeholder" style="height:100%">💞</div>'}<div class="veil"></div><div class="dialog"><div class="name">💗 我们</div><div class="text" id="dText"></div><div class="next">▼ 点击继续</div></div></div>`;
+ else if(sc.type==='interlude')html=`<div class="scene center"><div style="font-size:56px">🌸</div><h2>${daysText()||'我们的纪念日'}</h2><p class="big">${esc(cfg.message)}</p><div class="tapstart">— 点击进入终章 —</div></div>`;
+ else{const ps=photos(),n=ps.length,r=Math.max(230,n*50);
+  html=`<div class="scene center"><h2 style="font-size:clamp(28px,7vw,46px)">终章 · 星光相册</h2><div class="stage" id="sStage"><div class="carousel" id="sCar">${ps.map((p,j)=>`<figure class="card" style="transform:rotateY(${j*360/n}deg) translateZ(${r}px)">${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div></div><p class="msg" style="margin:4px auto">${esc(cfg.message)}</p><div class="finaleBtns"><button onclick="event.stopPropagation();openStory(0)">↺ 重新开始</button><button onclick="event.stopPropagation();closeStory()">✕ 退出剧情</button></div></div>`}
+ box.innerHTML=html;
+ const sceneEl=box.firstElementChild;
+ if(tr==='fadezoom')sceneEl.classList.add('tr-fadezoom');
+ else if(tr==='flip')sceneEl.classList.add('tr-flip');
+ else if(tr==='heartmask')sceneEl.classList.add('tr-heartmask');
+ else sceneEl.classList.add('tr-rise');
+ runFx(tr);
+ $('#sceneTag').textContent=sc.tag+' · '+(sIdx+1)+' / '+scenes.length;
+ const total=scenes.length,filled=Math.round((sIdx+1)/total*10);
+ $('#heartsProg').textContent='💗'.repeat(filled)+'🤍'.repeat(10-filled);
+ $('#progFill').style.width=((sIdx+1)/total*100)+'%';
+ $('#sPrev').style.opacity=sIdx===0?.45:1;
+ if(sc.type==='photo')typeText(sc.text);else{typing=false;clearInterval(typeTimer)}
+ if(sc.type==='finale')bindStoryDrag();
+ scheduleAuto();
+}
+function typeText(t){fullText=t;typing=true;const el=$('#dText');let i=0;el.textContent='';clearInterval(typeTimer);
+ typeTimer=setInterval(()=>{i++;el.textContent=t.slice(0,i);if(i>=t.length){clearInterval(typeTimer);typing=false}},55)}
+function finishType(){clearInterval(typeTimer);typing=false;const el=$('#dText');if(el)el.textContent=fullText}
+function nextScene(){if(typing){finishType();return}
+ if(sIdx>=scenes.length-1){openStory(0);return}showScene(sIdx+1)}
+function prevScene(){if(sIdx>0)showScene(sIdx-1)}
+function scheduleAuto(){clearInterval(sTimer);if(sAuto)sTimer=setInterval(()=>{if(typing){finishType();return}nextScene()},4600)}
+function runFx(tr){const fx=$('#fx');fx.innerHTML='';
+ if(tr==='petals'||tr==='flip'){for(let i=0;i<36;i++){const s=document.createElement('span');s.className='fxp';s.textContent=['🌸','🌺','💮'][i%3];s.style.left=Math.random()*100+'%';s.style.fontSize=(15+Math.random()*22)+'px';s.style.animationDuration=(2.2+Math.random()*2.4)+'s';s.style.animationDelay=(Math.random()*.7)+'s';fx.appendChild(s)}}
+ else if(tr==='stars'){for(let i=0;i<60;i++){const s=document.createElement('span');s.className='fxs';s.textContent='✨';s.style.left=Math.random()*96+'%';s.style.top=Math.random()*92+'%';s.style.fontSize=(12+Math.random()*24)+'px';s.style.animationDuration=(1+Math.random()*1.4)+'s';s.style.animationDelay=(Math.random()*.6)+'s';fx.appendChild(s)}}
+ else if(tr==='hearts'||tr==='heartmask'){for(let i=0;i<5;i++){const s=document.createElement('span');s.className='fxh';s.textContent='💗';s.style.fontSize=(40+i*26)+'px';s.style.animationDuration=(1.1+i*.22)+'s';s.style.animationDelay=(i*.13)+'s';fx.appendChild(s)}
+  for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fxp';s.textContent='💕';s.style.left=Math.random()*100+'%';s.style.fontSize=(14+Math.random()*18)+'px';s.style.animationDuration=(2.4+Math.random()*2)+'s';fx.appendChild(s)}}
+ setTimeout(()=>{fx.innerHTML=''},5200)}
+function bindStoryDrag(){const st=$('#sStage');if(!st)return;let x=null;
+ st.addEventListener('pointerdown',e=>{x=e.clientX;e.stopPropagation()});
+ st.addEventListener('pointermove',e=>{if(x===null)return;angle+=(e.clientX-x)*.45;x=e.clientX;const c=$('#sCar');if(c)c.style.transform=`rotateY(${angle}deg)`});
+ st.addEventListener('pointerup',()=>x=null);
+ st.addEventListener('click',e=>e.stopPropagation())}
+setInterval(()=>{if(!$('#story').hidden&&scenes[sIdx]&&scenes[sIdx].type==='finale'){angle-=.3;const c=$('#sCar');if(c)c.style.transform=`rotateY(${angle}deg)`}},40);
+let swipeAt=0;
+$('#story').addEventListener('click',e=>{if(Date.now()-swipeAt<450)return;if(e.target.closest('#storyBtns')||e.target.closest('.finaleBtns'))return;nextScene()});
+$('#sPrev').onclick=e=>{e.stopPropagation();prevScene()};
+$('#sExit').onclick=e=>{e.stopPropagation();closeStory()};
+$('#sAuto').onclick=e=>{e.stopPropagation();sAuto=!sAuto;e.currentTarget.classList.toggle('on',sAuto);e.currentTarget.textContent=sAuto?'⏸ 自动播放中':'▶ 自动播放';scheduleAuto()};
+let touchX=null;
+$('#story').addEventListener('touchstart',e=>{touchX=e.touches[0].clientX},{passive:true});
+$('#story').addEventListener('touchend',e=>{if(touchX===null)return;const dx=e.changedTouches[0].clientX-touchX;touchX=null;
+ if(Math.abs(dx)>64)swipeAt=Date.now();
+ if(dx>64){prevScene()}else if(dx<-64){nextScene()}},{passive:true});
+document.addEventListener('keydown',e=>{if($('#story').hidden)return;
+ if(e.key==='ArrowRight'||e.key===' '||e.key==='Enter'){e.preventDefault();nextScene()}
+ else if(e.key==='ArrowLeft')prevScene();
+ else if(e.key==='Escape')closeStory()});
 /* Three.js starfield + heart particles */
 (function(){try{const cv=$('#stars'),ren=new THREE.WebGLRenderer({canvas:cv,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);cam.position.z=14;
 function pts(n,color,size,heart){const g=new THREE.BufferGeometry(),pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*36;pos[i*3+1]=(Math.random()-.5)*22;pos[i*3+2]=(Math.random()-.5)*14}g.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.PointsMaterial({color,size,transparent:true,opacity:.9});const p=new THREE.Points(g,m);sc.add(p);return p}

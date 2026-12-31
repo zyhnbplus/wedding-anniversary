@@ -42,6 +42,27 @@ button.on{background:var(--accent);color:#40101f;font-weight:700}
 .thumb input{padding:5px;font-size:12px}.thumb button{padding:3px 8px;margin:2px 1px;font-size:12px}
 .fab{position:fixed;z-index:6;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:none;background:var(--accent);font-size:24px;box-shadow:0 10px 30px #0009;cursor:pointer}
 .hint{opacity:.65;font-size:13px}
+.upFab{position:fixed;z-index:7;left:16px;bottom:16px;border:none;border-radius:999px;background:linear-gradient(135deg,var(--glow),var(--accent));color:#40101f;font-weight:700;font-size:16px;padding:15px 22px;box-shadow:0 12px 34px #000a;cursor:pointer}
+.emptyUp{max-width:640px;margin:18px auto;padding:46px 20px;border-radius:24px;border:2px dashed var(--accent);background:#ffffff14}
+.emptyUp button{background:linear-gradient(135deg,var(--glow),var(--accent));color:#40101f;border:none;border-radius:999px;padding:16px 38px;font-size:19px;font-weight:700;cursor:pointer;box-shadow:0 12px 30px #0008}
+.modal{position:fixed;inset:0;z-index:40;background:#0d0510b8;backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:14px}
+.modal[hidden]{display:none}
+.upBox{width:min(680px,100%);max-height:88vh;overflow:auto;background:linear-gradient(160deg,#2a0f24f2,#160816f2);border:1.5px solid #ffffff44;border-radius:22px;padding:20px;text-align:left;box-shadow:0 24px 70px #000c}
+.upBox h3{margin:2px 0 6px;font-size:22px}
+.upDrop{border:2.5px dashed var(--accent);border-radius:18px;padding:34px 16px;text-align:center;cursor:pointer;background:#ffffff0d;transition:.2s}
+.upDrop.over{background:#ffffff2b;transform:scale(1.015)}
+.upQueue{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:14px}
+.upItem{background:#ffffff12;border-radius:14px;padding:8px;position:relative}
+.upItem img{width:100%;height:96px;object-fit:cover;border-radius:10px;display:block}
+.upItem input{width:100%;margin-top:7px;padding:8px;border-radius:9px;border:1px solid #ffffff44;background:#ffffff14;color:#fff;font-size:13px}
+.upItem .rm{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;border:none;background:#000a;color:#fff;cursor:pointer}
+.upBar{height:12px;border-radius:99px;background:#ffffff2b;overflow:hidden;margin-top:14px}
+.upBar>div{height:100%;width:0;background:linear-gradient(90deg,var(--glow),var(--accent));transition:width .25s}
+.upBtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.upBtns button{flex:1;min-width:140px;border-radius:999px;padding:14px;font-size:16px;cursor:pointer;border:1px solid #ffffff66;background:#ffffff1f;color:#fff}
+.upBtns button.primary{background:linear-gradient(135deg,var(--glow),var(--accent));color:#40101f;font-weight:700;border:none}
+.upBtns button:disabled{opacity:.5}
+.upMsg{min-height:1.4em;color:var(--accent);margin-top:10px;font-size:14px}
 /* ===== galgame story mode ===== */
 #story{position:fixed;inset:0;z-index:20;background:#0d0510;overflow:hidden;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 #story[hidden]{display:none}
@@ -105,6 +126,16 @@ button.on{background:var(--accent);color:#40101f;font-weight:700}
 <button id="sExit">✕ 退出</button>
 </div>
 </div>
+<button class="upFab" id="upFab">📷 上传照片</button>
+<div class="modal" id="upModal" hidden><div class="upBox">
+<h3>📷 上传照片</h3><p class="hint" style="margin:0 0 12px">不限数量，可一次多选；每张可写说明（会变成剧情台词）。手机点下方区域从相册选。</p>
+<div class="upDrop" id="upDrop"><div style="font-size:46px">💞</div><div style="font-size:17px;margin-top:6px">点这里选择照片，或把照片拖到这里</div><div class="hint">支持多选 · 单张最大 25MB</div>
+<input type="file" id="upFiles" accept="image/*" multiple hidden></div>
+<div class="upQueue" id="upQueue"></div>
+<div class="upBar" id="upBarWrap" hidden><div id="upBar"></div></div>
+<div class="upMsg" id="upMsg"></div>
+<div class="upBtns"><button id="upCancel">取消</button><button class="primary" id="upGo" disabled>开始上传</button></div>
+</div></div>
 <button class="fab" id="fab" title="编辑 / 上传照片">✎</button>
 <section class="panel" id="panel" hidden>
 <h3 style="margin:4px 0">自定义我们的纪念网站</h3>
@@ -131,6 +162,7 @@ function render(){
  $('#days').textContent=cfg.date?('💕 相伴第 '+Math.max(1,Math.floor((Date.now()-new Date(cfg.date))/864e5)+1)+' 天'):'';
  document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===cfg.mode));
  clearInterval(slideTimer);const v=$('#view'),ps=photos();
+ if(!cfg.photos.length){v.innerHTML='<div class="emptyUp"><div style="font-size:56px">💍</div><h2>相册还是空的</h2><p class="msg">上传你们的照片，开启 3D 相册和恋爱剧情。</p><button onclick="openUpload()">📷 上传照片</button></div>';$('#hint').textContent='不限数量 · 可多选';fillPanel();return}
  if(cfg.mode==='story'){v.innerHTML=`<div class="storyEntry"><div style="font-size:52px">💗</div><h2 style="letter-spacing:.12em">我们的故事</h2><p class="msg">像 galgame 一样，点击任意处进入下一幕，<br>每一张照片都是一段剧情。</p><button onclick="openStory(0)">▶ 开始剧情</button></div>`;$('#hint').textContent='点击推进 · 共 '+(cfg.photos.length+3)+' 幕';if(window.__firstLoad&&cfg.mode==='story')setTimeout(()=>openStory(0),350)}
  else if(cfg.mode==='waterfall'){v.innerHTML='<div class="water">'+ps.map(p=>`<figure>${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')+'</div>';$('#hint').textContent='共 '+cfg.photos.length+' 张照片'}
  else if(cfg.mode==='slideshow'){const p=ps[slideIdx%ps.length];v.innerHTML=`<figure class="slide">${p.url?`<img src="${p.url}">`:'<div class="placeholder" style="height:50vh">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure><div class="nav"><button onclick="step(-1)">‹ 上一张</button><button onclick="step(1)">下一张 ›</button></div>`;$('#hint').textContent=(slideIdx%ps.length+1)+' / '+ps.length;slideTimer=setInterval(()=>step(1),4500)}
@@ -156,6 +188,33 @@ files.onchange=()=>upload(files.files);
 drop.ondragover=e=>{e.preventDefault()};drop.ondrop=e=>{e.preventDefault();upload(e.dataTransfer.files)};
 async function upload(list){if(!list.length)return;drop.textContent='上传中…';const fd=new FormData();[...list].forEach(f=>fd.append('photos',f));
  const r=await(await fetch('/api/photos',{method:'POST',body:fd})).json();cfg=r.config;drop.textContent='📷 点这里或拖拽上传照片（不限数量，可多选）';render()}
+/* ===== upload window ===== */
+let upQueue=[];
+function openUpload(){$('#upModal').hidden=false;document.body.style.overflow='hidden'}
+function closeUpload(){$('#upModal').hidden=true;document.body.style.overflow='';upQueue=[];renderQueue();$('#upMsg').textContent='';$('#upBarWrap').hidden=true;$('#upBar').style.width='0'}
+$('#upFab').onclick=openUpload;
+$('#upCancel').onclick=closeUpload;
+$('#upModal').addEventListener('click',e=>{if(e.target.id==='upModal')closeUpload()});
+const upDrop=$('#upDrop'),upFiles=$('#upFiles');
+upDrop.onclick=()=>upFiles.click();
+upFiles.onchange=()=>{addToQueue(upFiles.files);upFiles.value=''};
+['dragenter','dragover'].forEach(ev=>upDrop.addEventListener(ev,e=>{e.preventDefault();upDrop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>upDrop.addEventListener(ev,e=>{e.preventDefault();upDrop.classList.remove('over')}));
+upDrop.addEventListener('drop',e=>addToQueue(e.dataTransfer.files));
+function addToQueue(list){[...list].filter(f=>f.type.startsWith('image/')).forEach(f=>upQueue.push({file:f,caption:'',url:URL.createObjectURL(f)}));renderQueue()}
+function renderQueue(){$('#upQueue').innerHTML=upQueue.map((q,i)=>`<div class="upItem"><img src="${q.url}"><button class="rm" onclick="rmQueue(${i})">✕</button><input placeholder="这张的说明（可选）" value="${esc(q.caption)}" oninput="upQueue[${i}].caption=this.value"></div>`).join('');
+ const go=$('#upGo');go.disabled=!upQueue.length;go.textContent=upQueue.length?('开始上传 '+upQueue.length+' 张'):'开始上传'}
+function rmQueue(i){URL.revokeObjectURL(upQueue[i].url);upQueue.splice(i,1);renderQueue()}
+$('#upGo').onclick=()=>{if(!upQueue.length)return;const fd=new FormData();
+ upQueue.forEach(q=>fd.append('photos',q.file));
+ fd.append('captions',JSON.stringify(upQueue.map(q=>q.caption||'')));
+ const xhr=new XMLHttpRequest();xhr.open('POST','/api/photos');
+ $('#upBarWrap').hidden=false;$('#upGo').disabled=true;$('#upMsg').textContent='上传中…';
+ xhr.upload.onprogress=e=>{if(e.lengthComputable){const pc=Math.round(e.loaded/e.total*100);$('#upBar').style.width=pc+'%';$('#upMsg').textContent='上传中… '+pc+'%'}};
+ xhr.onload=()=>{try{const r=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300&&r.config){cfg=r.config;$('#upBar').style.width='100%';$('#upMsg').textContent='✅ 上传成功 '+r.added.length+' 张！';render();setTimeout(closeUpload,900);return}}catch(e){}
+  $('#upMsg').textContent='上传失败，请重试';$('#upGo').disabled=false};
+ xhr.onerror=()=>{$('#upMsg').textContent='网络错误，请重试';$('#upGo').disabled=false};
+ xhr.send(fd)};
 /* ===== galgame story engine ===== */
 const LOVE=['这一刻，时间好像慢了下来。','和你在一起的每一天，都值得被收藏。','镜头定格的，是我最想留住的笑容。','往后余生，风雪是你，平淡是你。','故事还很长，我们慢慢写。','心动不是一瞬间，是每一次回头你都在。','愿岁月温柔以待，愿我们年年如今日。','这一页翻过去，下一页还是你。'];
 let scenes=[],sIdx=0,sAuto=false,sTimer=null,typeTimer=null,typing=false,fullText='';

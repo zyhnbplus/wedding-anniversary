@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>结婚纪念</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"PingFang SC","Microsoft YaHei",serif;color:#fff;overflow-x:hidden}
+body{background:radial-gradient(1200px 700px at 50% -10%,var(--glow),transparent),linear-gradient(160deg,var(--bg1),var(--bg2) 60%,#12060f)}
+body[data-theme=rose]{--bg1:#3b0f2b;--bg2:#7a1e4d;--glow:#ff8fb8;--accent:#ffb3c9}
+body[data-theme=lavender]{--bg1:#1d1440;--bg2:#4b2a7a;--glow:#b79cff;--accent:#d3c2ff}
+body[data-theme=champagne]{--bg1:#2b1d0e;--bg2:#6e4a1f;--glow:#ffd98a;--accent:#ffe3a3}
+body[data-theme=ocean]{--bg1:#062a3a;--bg2:#0f5a6e;--glow:#7fe3ff;--accent:#a8ecff}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+.heart{position:fixed;z-index:1;pointer-events:none;color:var(--accent);opacity:.75;animation:floatUp linear infinite;text-shadow:0 0 12px var(--glow)}
+@keyframes floatUp{from{transform:translateY(110vh) rotate(-8deg) scale(var(--s))}to{transform:translateY(-12vh) rotate(14deg) scale(var(--s))}}
+main{position:relative;z-index:2;max-width:1100px;margin:auto;padding:28px 16px 90px;text-align:center}
+h1{font-size:clamp(34px,8vw,64px);margin:.2em 0;letter-spacing:.08em;text-shadow:0 0 30px var(--glow)}
+.sub{font-size:clamp(15px,4vw,21px);opacity:.92}.msg{opacity:.8;max-width:640px;margin:14px auto;line-height:1.8}
+.days{font-size:15px;color:var(--accent);margin:8px}
+.ring{font-size:44px;animation:pulse 2.4s ease-in-out infinite;display:inline-block}@keyframes pulse{50%{transform:scale(1.15) rotate(-4deg)}}
+/* 3D carousel */
+.stage{height:min(62vh,520px);perspective:1200px;display:flex;align-items:center;justify-content:center;touch-action:pan-y;cursor:grab}
+.carousel{position:relative;width:min(300px,62vw);height:min(400px,52vh);transform-style:preserve-3d;transition:transform .12s linear}
+.card{position:absolute;inset:0;border-radius:18px;overflow:hidden;background:#fff2;box-shadow:0 24px 60px #0009,0 0 0 6px #ffffff22;backface-visibility:hidden}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 12px 10px;background:linear-gradient(transparent,#000c);font-size:14px}
+.placeholder{display:flex;align-items:center;justify-content:center;height:100%;font-size:64px;background:linear-gradient(150deg,var(--bg2),var(--glow))}
+/* waterfall */
+.water{columns:2;column-gap:12px;text-align:left}@media(min-width:760px){.water{columns:3}}
+.water figure{margin:0 0 12px;break-inside:avoid;border-radius:16px;overflow:hidden;position:relative;box-shadow:0 14px 34px #0008}
+.water img{width:100%;display:block}.water figcaption{position:absolute;bottom:0;left:0;right:0;padding:22px 10px 8px;background:linear-gradient(transparent,#000c);font-size:13px}
+/* slideshow */
+.slide{max-width:860px;margin:auto;border-radius:20px;overflow:hidden;position:relative;box-shadow:0 24px 60px #000a}
+.slide img{width:100%;height:min(66vh,560px);object-fit:cover;display:block;animation:ken 6s ease-in-out infinite alternate}
+@keyframes ken{from{transform:scale(1)}to{transform:scale(1.09)}}
+.slide figcaption{position:absolute;bottom:0;left:0;right:0;padding:34px 14px 14px;background:linear-gradient(transparent,#000d)}
+.nav button,.toolbar button,.panel button{background:#ffffff22;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:9px 16px;margin:4px;backdrop-filter:blur(8px);cursor:pointer;font-size:14px}
+button.on{background:var(--accent);color:#40101f;font-weight:700}
+.panel{position:fixed;z-index:5;left:12px;right:12px;bottom:12px;max-width:720px;margin:auto;background:#1a0a18e8;border:1px solid #ffffff33;border-radius:18px;padding:14px;text-align:left;backdrop-filter:blur(14px);max-height:72vh;overflow:auto}
+.panel[hidden]{display:none}.panel label{display:block;font-size:13px;opacity:.85;margin:10px 0 4px}
+.panel input,.panel textarea,.panel select{width:100%;padding:10px;border-radius:10px;border:1px solid #ffffff44;background:#ffffff14;color:#fff;font-size:15px}
+.panel select option{color:#111}
+.drop{border:2px dashed var(--accent);border-radius:14px;padding:18px;text-align:center;margin-top:10px}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.thumb{width:86px}.thumb img{width:86px;height:70px;object-fit:cover;border-radius:10px}
+.thumb input{padding:5px;font-size:12px}.thumb button{padding:3px 8px;margin:2px 1px;font-size:12px}
+.fab{position:fixed;z-index:6;right:16px;bottom:16px;width:56px;height:56px;border-radius:50%;border:none;background:var(--accent);font-size:24px;box-shadow:0 10px 30px #0009;cursor:pointer}
+.hint{opacity:.65;font-size:13px}
+</style></head><body data-theme="rose">
+<canvas id="stars"></canvas>
+<main>
+<div class="ring">💍</div><h1 id="title"></h1><div class="sub" id="subtitle"></div>
+<div class="days" id="days"></div><p class="msg" id="message"></p>
+<div class="toolbar" id="modes">
+<button data-mode="carousel">3D 旋转相册</button><button data-mode="waterfall">瀑布流</button><button data-mode="slideshow">幻灯片</button>
+</div>
+<section id="view"></section>
+<p class="hint" id="hint"></p>
+</main>
+<button class="fab" id="fab" title="编辑 / 上传照片">✎</button>
+<section class="panel" id="panel" hidden>
+<h3 style="margin:4px 0">自定义我们的纪念网站</h3>
+<label>标题</label><input id="f-title">
+<label>副标题</label><input id="f-subtitle">
+<label>祝福语</label><textarea id="f-message" rows="2"></textarea>
+<label>结婚日期（自动算相伴天数）</label><input id="f-date" type="date">
+<label>主题色</label><select id="f-theme"><option value="rose">玫瑰粉</option><option value="lavender">薰衣草紫</option><option value="champagne">香槟金</option><option value="ocean">星海蓝</option></select>
+<label>默认展示模式</label><select id="f-mode"><option value="carousel">3D 旋转相册</option><option value="waterfall">瀑布流</option><option value="slideshow">幻灯片</option></select>
+<button id="save">保存设置</button><button id="close">关闭</button>
+<div class="drop" id="drop">📷 点这里或拖拽上传照片（不限数量，可多选）<input type="file" id="files" accept="image/*" multiple hidden></div>
+<div class="thumbs" id="thumbs"></div>
+<p class="hint">每张照片可写说明、用 ← → 调整顺序、删除。注意：免费服务器重启后上传的照片可能丢失，重要照片请在手机保留原件。</p>
+</section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let cfg=null,angle=0,slideIdx=0,slideTimer=null;
+const $=s=>document.querySelector(s);
+async function load(){cfg=await(await fetch('/api/config')).json();render()}
+function photos(){return cfg.photos.length?cfg.photos:[{url:'',caption:'上传你们的照片，开启纪念相册'}]}
+function render(){
+ document.body.dataset.theme=cfg.theme;document.title=cfg.title;
+ $('#title').textContent=cfg.title;$('#subtitle').textContent=cfg.subtitle;$('#message').textContent=cfg.message;
+ $('#days').textContent=cfg.date?('💕 相伴第 '+Math.max(1,Math.floor((Date.now()-new Date(cfg.date))/864e5)+1)+' 天'):'';
+ document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.mode===cfg.mode));
+ clearInterval(slideTimer);const v=$('#view'),ps=photos();
+ if(cfg.mode==='waterfall'){v.innerHTML='<div class="water">'+ps.map(p=>`<figure>${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')+'</div>';$('#hint').textContent='共 '+cfg.photos.length+' 张照片'}
+ else if(cfg.mode==='slideshow'){const p=ps[slideIdx%ps.length];v.innerHTML=`<figure class="slide">${p.url?`<img src="${p.url}">`:'<div class="placeholder" style="height:50vh">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure><div class="nav"><button onclick="step(-1)">‹ 上一张</button><button onclick="step(1)">下一张 ›</button></div>`;$('#hint').textContent=(slideIdx%ps.length+1)+' / '+ps.length;slideTimer=setInterval(()=>step(1),4500)}
+ else{const n=ps.length,r=Math.max(240,n*52);v.innerHTML='<div class="stage" id="stage"><div class="carousel" id="car">'+ps.map((p,i)=>`<figure class="card" style="transform:rotateY(${i*360/n}deg) translateZ(${r}px)">${p.url?`<img src="${p.url}">`:'<div class="placeholder">💞</div>'}<figcaption>${esc(p.caption)}</figcaption></figure>`).join('')+'</div></div>';$('#hint').textContent='拖动旋转 · 共 '+cfg.photos.length+' 张照片';bindDrag()}
+ fillPanel();
+}
+function esc(s){return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function step(d){slideIdx=(slideIdx+d+photos().length)%photos().length;render()}
+let auto=setInterval(()=>{if(cfg&&cfg.mode==='carousel'){angle-=.25;const c=$('#car');if(c)c.style.transform=`rotateY(${angle}deg)`}},40);
+function bindDrag(){const st=$('#stage');let x=null;st.onpointerdown=e=>{x=e.clientX;st.setPointerCapture(e.pointerId)};st.onpointermove=e=>{if(x===null)return;angle+=(e.clientX-x)*.45;x=e.clientX;$('#car').style.transform=`rotateY(${angle}deg)`};st.onpointerup=()=>x=null}
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=async()=>{cfg.mode=b.dataset.mode;render();await put()});
+async function put(){cfg=await(await fetch('/api/config',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(cfg)})).json()}
+function fillPanel(){for(const k of['title','subtitle','message','date','theme','mode'])$('#f-'+k).value=cfg[k]||'';
+ $('#thumbs').innerHTML=cfg.photos.map((p,i)=>`<div class="thumb"><img src="${p.url}"><input value="${esc(p.caption)}" placeholder="说明" onchange="cap('${p.id}',this.value)"><button onclick="move(${i},-1)">←</button><button onclick="move(${i},1)">→</button><button onclick="del('${p.id}')">删</button></div>`).join('')}
+$('#fab').onclick=()=>{$('#panel').hidden=!$('#panel').hidden};
+$('#close').onclick=()=>$('#panel').hidden=true;
+$('#save').onclick=async()=>{for(const k of['title','subtitle','message','date','theme','mode'])cfg[k]=$('#f-'+k).value;await put();render();alert('已保存 💕')};
+async function cap(id,v){cfg=await(await fetch('/api/photos/'+id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({caption:v})})).json();render()}
+async function del(id){if(!confirm('删除这张照片？'))return;cfg=await(await fetch('/api/photos/'+id,{method:'DELETE'})).json();render()}
+async function move(i,d){const j=i+d;if(j<0||j>=cfg.photos.length)return;[cfg.photos[i],cfg.photos[j]]=[cfg.photos[j],cfg.photos[i]];cfg=await(await fetch('/api/photos/reorder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ids:cfg.photos.map(p=>p.id)})})).json();render()}
+const drop=$('#drop'),files=$('#files');drop.onclick=()=>files.click();
+files.onchange=()=>upload(files.files);
+drop.ondragover=e=>{e.preventDefault()};drop.ondrop=e=>{e.preventDefault();upload(e.dataTransfer.files)};
+async function upload(list){if(!list.length)return;drop.textContent='上传中…';const fd=new FormData();[...list].forEach(f=>fd.append('photos',f));
+ const r=await(await fetch('/api/photos',{method:'POST',body:fd})).json();cfg=r.config;drop.textContent='📷 点这里或拖拽上传照片（不限数量，可多选）';render()}
+/* Three.js starfield + heart particles */
+(function(){try{const cv=$('#stars'),ren=new THREE.WebGLRenderer({canvas:cv,alpha:true}),sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,100);cam.position.z=14;
+function pts(n,color,size,heart){const g=new THREE.BufferGeometry(),pos=new Float32Array(n*3);for(let i=0;i<n;i++){pos[i*3]=(Math.random()-.5)*36;pos[i*3+1]=(Math.random()-.5)*22;pos[i*3+2]=(Math.random()-.5)*14}g.setAttribute('position',new THREE.BufferAttribute(pos,3));const m=new THREE.PointsMaterial({color,size,transparent:true,opacity:.9});const p=new THREE.Points(g,m);sc.add(p);return p}
+const a=pts(900,0xffffff,.055),b=pts(260,0xff9ec4,.13),c=pts(140,0xffd98a,.1);
+function rs(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',rs);rs();
+(function loop(t){requestAnimationFrame(loop);a.rotation.y=t*.00002;b.rotation.y=-t*.000035;b.position.y=Math.sin(t*.0004)*.5;c.rotation.y=t*.00005;ren.render(sc,cam)})(0)}catch(e){}})();
+/* floating hearts */
+for(let i=0;i<22;i++){const h=document.createElement('div');h.className='heart';h.textContent=['♥','💗','✨'][i%3];h.style.left=Math.random()*100+'vw';h.style.fontSize=(13+Math.random()*22)+'px';h.style.setProperty('--s',.7+Math.random());h.style.animationDuration=(9+Math.random()*12)+'s';h.style.animationDelay=(-Math.random()*14)+'s';document.body.appendChild(h)}
+load();
+</script></body></html>
